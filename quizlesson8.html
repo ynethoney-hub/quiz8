@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 영어 형성 평가 (가정법 & 가주어/진주어)</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #2c3e50; }
+        .info-group { margin-bottom: 15px; }
+        .info-group label { display: inline-block; width: 60px; font-weight: bold; }
+        .info-group input { padding: 8px; width: 200px; border: 1px solid #ccc; border-radius: 5px; }
+        .btn { display: block; width: 100%; padding: 15px; background-color: #3498db; color: white; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; margin-top: 20px; font-weight: bold; transition: background 0.3s; }
+        .btn:hover { background-color: #2980b9; }
+        .question-box { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+        .question-text { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .options label { display: block; margin-bottom: 8px; cursor: pointer; padding: 5px; border-radius: 4px; transition: background 0.2s;}
+        .options label:hover { background-color: #eef2f5; }
+        .difficulty { font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 12px; color: white; display: inline-block; margin-bottom: 5px;}
+        .level-high { background-color: #e74c3c; }
+        .level-mid { background-color: #f39c12; }
+        .level-low { background-color: #2ecc71; }
+        #testSection, #resultSection { display: none; }
+        .result-item { border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .incorrect { color: #c0392b; font-weight: bold; }
+        .explanation { background-color: #e8f8f5; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 14px; border-left: 4px solid #1abc9c; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="loginSection">
+    <h1>중3 영어 형성 평가</h1>
+    <p style="text-align:center; color:#7f8c8d; margin-bottom:20px;">가정법 과거 & 가주어/진주어/의미상의 주어</p>
+    <div style="text-align:center; margin-bottom:30px; background:#f4f7f6; padding:20px; border-radius:8px;">
+        <div class="info-group">
+            <label>반</label> <input type="number" id="classNum" placeholder="예: 3">
+        </div>
+        <div class="info-group">
+            <label>번호</label> <input type="number" id="studentNum" placeholder="예: 15">
+        </div>
+        <div class="info-group">
+            <label>이름</label> <input type="text" id="studentName" placeholder="홍길동">
+        </div>
+        <button class="btn" onclick="startTest()">시험 시작하기</button>
+    </div>
+</div>
+
+<div class="container" id="testSection">
+    <h2 id="studentInfoDisplay" style="color:#2980b9;"></h2>
+    <hr style="border:0; height:1px; background:#ddd; margin-bottom:20px;">
+    <div id="quizForm"></div>
+    <button class="btn" onclick="submitTest()">제출 및 채점하기</button>
+</div>
+
+<div class="container" id="resultSection">
+    <h1>📝 채점 결과</h1>
+    <h2 id="finalScore" style="color:#e74c3c; font-size:36px;"></h2>
+    <h3 id="resultInfo" style="text-align:center; color:#34495e;"></h3>
+    <hr style="border:0; height:1px; background:#ddd; margin:20px 0;">
+    <div id="resultDetails"></div>
+    <button class="btn" onclick="location.reload()" style="background-color:#95a5a6;">처음으로 돌아가기</button>
+</div>
+
+<script>
+const quizData = [
+    // [하] 3문제
+    { level: "하", q: "빈칸에 알맞은 단어를 고르시오.<br>If I _______ a bird, I would fly to you.", options: ["am", "was", "were", "be", "been"], answer: 2, exp: "가정법 과거에서는 주어의 인칭이나 수와 상관없이 be동사는 'were'를 쓰는 것이 원칙입니다." },
+    { level: "하", q: "빈칸에 알맞은 단어를 고르시오.<br>It is important _______ us to read books.", options: ["of", "for", "to", "in", "with"], answer: 1, exp: "important(중요한)와 같이 사람의 성격을 나타내지 않는 형용사 뒤에는 의미상의 주어로 「for + 목적격」을 씁니다." },
+    { level: "하", q: "우리말과 같은 뜻이 되도록 할 때 빈칸에 알맞은 것은?<br>우리가 그 규칙을 따르는 것은 필요하다.<br>= It is necessary for us _______ follow the rule.", options: ["to", "for", "of", "in", "that"], answer: 0, exp: "가주어 It을 썼으므로, 진짜 주어 역할을 하는 진주어는 「to + 동사원형(to부정사)」 형태가 되어야 합니다." },
+
+    // [중] 7문제
+    { level: "중", q: "다음 중 어법상 <b>틀린</b> 문장은?", options: ["If I had time, I could help you.", "It is easy for him to solve the problem.", "If she knew his number, she would call him.", "It is kind for you to say so.", "If it rained, we would stay home."], answer: 3, exp: "kind(친절한)는 사람의 성격이나 태도를 나타내는 형용사이므로, 의미상의 주어로 for가 아니라 「of + 목적격」을 써야 합니다. (It is kind of you...)" },
+    { level: "중", q: "다음 직설법 문장을 가정법으로 바르게 고친 것은?<br>As I don't have enough money, I can't buy the bike.", options: ["If I have enough money, I can buy the bike.", "If I didn't have enough money, I couldn't buy the bike.", "If I had enough money, I could buy the bike.", "If I had enough money, I can buy the bike.", "If I didn't have enough money, I could buy the bike."], answer: 2, exp: "현재 사실의 반대를 가정하므로 「If+주어+동사의 과거형, 주어+조동사의 과거형(would/could)+동사원형」의 형태가 되어야 합니다. 부정이 긍정으로 바뀝니다." },
+    { level: "중", q: "우리말 영작으로 알맞은 것은?<br>내가 너라면, 나는 그것을 사지 않을 텐데.", options: ["If I am you, I will not buy it.", "If I were you, I would not buy it.", "If I was you, I do not buy it.", "If I had been you, I will not buy it.", "If I am you, I would not buy it."], answer: 1, exp: "현재 사실에 반대되는 가정이므로 가정법 과거를 씁니다. If절의 동사는 were, 주절에는 조동사의 과거형(would)이 와야 합니다." },
+    { level: "중", q: "빈칸 ⓐ와 ⓑ에 들어갈 말이 바르게 짝지어진 것은?<br>It is difficult ⓐ_______ him ⓑ_______ wake up early.", options: ["ⓐ of - ⓑ to", "ⓐ for - ⓑ to", "ⓐ to - ⓑ for", "ⓐ for - ⓑ of", "ⓐ of - ⓑ of"], answer: 1, exp: "difficult는 사람의 성격이 아니므로 의미상 주어는 for를 쓰고, 뒤에는 진주어를 이끄는 to가 필요합니다." },
+    { level: "중", q: "다음 문장의 빈칸에 들어갈 수 <b>없는</b> 단어는?<br>It is _______ for her to learn English.", options: ["easy", "hard", "nice", "impossible", "difficult"], answer: 2, exp: "nice(착한, 좋은)는 사람의 성격을 나타내므로 뒤에 for가 아닌 of가 와야 합니다. 나머지 형용사들은 for와 함께 씁니다." },
+    { level: "중", q: "다음 가정법 과거 문장의 해석으로 가장 알맞은 것은?<br>If I lived near the school, I would walk to school.", options: ["내가 학교 근처에 살았었기 때문에, 학교에 걸어갔다.", "내가 학교 근처에 산다면, 학교에 걸어갈 텐데.", "내가 학교 근처에 살더라도, 학교에 걸어가지 않을 것이다.", "학교 근처에 살지 않아서, 학교에 걸어가지 않는다.", "내가 학교 근처에 살았다면, 학교에 걸어갔을 텐데."], answer: 1, exp: "가정법 과거(형태는 과거)는 '현재 사실에 대한 반대나 가정'을 나타내므로, 해석은 반드시 '현재'로 해야 합니다. (~한다면, ~할 텐데)" },
+    { level: "중", q: "빈칸에 공통으로 들어갈 단어로 알맞은 것은?<br>• It is foolish _______ him to make the same mistake.<br>• It is nice _______ her to invite us.", options: ["for", "of", "to", "with", "about"], answer: 1, exp: "foolish(어리석은)와 nice(착한, 친절한) 모두 사람의 성격/태도를 나타내는 형용사이므로 의미상의 주어 앞에 전치사 of를 씁니다." },
+
+    // [상] 5문제
+    { level: "상", q: "다음 대화의 빈칸 ⓐ와 ⓑ에 들어갈 알맞은 형태는?<br>A: Why don't you join us?<br>B: I'd love to, but I have a cold. If I ⓐ(not have) a cold, I ⓑ(join) you.", options: ["ⓐ don't have - ⓑ join", "ⓐ didn't have - ⓑ will join", "ⓐ hadn't had - ⓑ would join", "ⓐ didn't have - ⓑ would join", "ⓐ not had - ⓑ joined"], answer: 3, exp: "현재 감기에 걸려 합류하지 못하는 상황의 반대를 가정하므로 가정법 과거를 씁니다. ⓐ는 과거 동사인 didn't have, ⓑ는 조동사과거+동사원형인 would join이 됩니다." },
+    { level: "상", q: "다음 우리말을 바르게 영작하기 위해 주어진 단어를 배열할 때, <b>세 번째</b>에 오는 단어는?<br>( 네가 나를 도와주다니 참 친절하구나. )<br>[ to / it / nice / help / you / is / of / me ]", options: ["nice", "of", "you", "help", "to"], answer: 0, exp: "올바른 배열은 'It(1) is(2) nice(3) of(4) you(5) to(6) help(7) me(8)' 입니다. 따라서 세 번째 단어는 nice입니다." },
+    { level: "상", q: "다음 글에서 어법상 <b>틀린</b> 부분을 고르시오.<br>I am short. I want to play basketball well. ①<u>If I am taller, I could play basketball well.</u> But it is ②<u>hard for me to grow</u> taller quickly. My mom says ③<u>it is important for me to drink</u> a lot of milk. I think ④<u>it is very sweet of her to care</u> about me. I will try ⑤<u>my best to drink milk</u> every day.", options: ["①", "②", "③", "④", "⑤"], answer: 0, exp: "①번 문장은 '내가 키가 더 크다면'이라는 현재 사실의 반대를 가정하므로, 가정법 과거인 'If I were taller, I could play...'로 고쳐야 합니다." },
+    { level: "상", q: "다음 두 문장의 의미가 같도록 빈칸을 채울 때 알맞은 것은?<br>As it is raining, we can't play soccer outside.<br>= If it _________ raining, we _________ play soccer outside.", options: ["is not - can", "wasn't - can", "were not - could", "had not been - could", "didn't - would"], answer: 2, exp: "현재 비가 와서 축구를 못 한다는 직설법 문장을 가정법으로 바꿀 때: 동사 is는 were not으로, can't는 긍정의 조동사 과거형 could로 바뀝니다." },
+    { level: "상", q: "주어진 단어를 바르게 배열하여 문장을 완성하시오. (단어 추가 없음)<br>내가 자전거를 가지고 있다면, 나는 그것을 탈 텐데.<br>[ it / ride / I / a / had / if / bike / I / would / , ]<br>위 문장을 완성했을 때, 콤마(,) 바로 <b>앞</b>에 오는 단어는?", options: ["had", "I", "bike", "ride", "it"], answer: 2, exp: "완성된 문장: 'If I had a bike, I would ride it.' 콤마(,) 바로 앞의 단어는 자전거를 뜻하는 'bike'입니다." }
+];
+
+let studentInfo = {};
+let answers = new Array(quizData.length).fill(null);
+
+function startTest() {
+    const cls = document.getElementById('classNum').value;
+    const num = document.getElementById('studentNum').value;
+    const name = document.getElementById('studentName').value;
+
+    if(!cls || !num || !name) {
+        alert("반, 번호, 이름을 모두 입력해주세요!");
+        return;
+    }
+
+    studentInfo = { cls, num, name };
+    document.getElementById('loginSection').style.display = 'none';
+    document.getElementById('testSection').style.display = 'block';
+    
+    document.getElementById('studentInfoDisplay').innerText = 
+        `🧑‍🎓 ${studentInfo.cls}반 ${studentInfo.num}번 ${studentInfo.name} 학생, 화이팅!`;
+
+    renderQuiz();
+    window.scrollTo(0, 0);
+}
+
+function renderQuiz() {
+    const quizForm = document.getElementById('quizForm');
+    let html = '';
+    const numberSymbols = ["①", "②", "③", "④", "⑤"];
+    
+    quizData.forEach((item, index) => {
+        let levelClass = item.level === '상' ? 'level-high' : (item.level === '중' ? 'level-mid' : 'level-low');
+        html += `
+        <div class="question-box">
+            <span class="difficulty ${levelClass}">난이도: ${item.level}</span>
+            <div class="question-text">${index + 1}. ${item.q}</div>
+            <div class="options">
+                ${item.options.map((opt, i) => `
+                    <label>
+                        <input type="radio" name="q${index}" value="${i}" onchange="saveAnswer(${index}, ${i})">
+                        ${numberSymbols[i]} ${opt}
+                    </label>
+                `).join('')}
+            </div>
+        </div>`;
+    });
+
+    quizForm.innerHTML = html;
+}
+
+function saveAnswer(qIndex, valIndex) {
+    answers[qIndex] = valIndex;
+}
+
+function submitTest() {
+    if(answers.includes(null)) {
+        if(!confirm("아직 풀지 않은 문제가 있습니다. 그래도 제출하시겠습니까?")) return;
+    }
+
+    let score = 0;
+    const perQuestion = 100 / quizData.length;
+    let resultHTML = '';
+    const numberSymbols = ["①", "②", "③", "④", "⑤"];
+
+    quizData.forEach((item, index) => {
+        const studentAns = answers[index];
+        const isCorrect = studentAns === item.answer;
+        if(isCorrect) score += perQuestion;
+
+        resultHTML += `
+        <div class="result-item">
+            <div class="question-text">${index + 1}. ${item.q}</div>
+            <p style="background:#f8f9fa; padding:10px; border-radius:4px;">
+                나의 정답: <span class="${isCorrect ? 'correct' : 'incorrect'}">
+                ${studentAns !== null ? numberSymbols[studentAns] + ' ' + item.options[studentAns] : '미입력'}
+                </span>
+                ${isCorrect ? '✅' : '❌ <br><span style="color:#2c3e50; font-size:14px; margin-top:5px; display:inline-block;">(정답: ' + numberSymbols[item.answer] + ' ' + item.options[item.answer] + ')</span>'}
+            </p>
+            <div class="explanation">💡 <b>해설:</b> ${item.exp}</div>
+        </div>`;
+    });
+
+    document.getElementById('testSection').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'block';
+
+    const finalScore = Math.round(score);
+    document.getElementById('finalScore').innerText = `${finalScore}점`;
+    document.getElementById('resultInfo').innerText = 
+        `${studentInfo.cls}반 ${studentInfo.num}번 ${studentInfo.name} 학생의 결과입니다.`;
+    document.getElementById('resultDetails').innerHTML = resultHTML;
+    window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>
